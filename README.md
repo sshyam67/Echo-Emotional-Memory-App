@@ -1,35 +1,42 @@
-# Echo-Emotional-Memory-App
-A web app to capture emotional memories through text, voice, and face detection. Built independently by Shyam. 
-✨ Echo is an emotional memory web application that captures and reflects human feelings through:
-# Echo – Emotional Memory Vault (LLM-based AI Assistant)
+# Echo Emotional Memory App
 
-A multimodal journaling assistant designed to support emotional wellness through real-time emotion recognition and large language models.
+A privacy-first local journaling data application that captures emotional
+memories as structured events and stores them in SQLite.
 
-## 🔍 Features
-- Built using Python, Streamlit, DeepFace, and OpenCV
-- Uses facial expressions, voice tone, and text input to detect emotion
-- Offers a journaling interface for self-reflection
-- Integrates with LLMs (OpenAI GPT) for feedback and conversation
-- Provides visual emotion tracking with charts
-- Data stored securely using custom JSON vault encryption
+## Why it belongs in a data-engineering portfolio
 
-## 🛠️ Tech Stack
-- **Frontend:** Streamlit
-- **Emotion Recognition:** DeepFace, OpenCV
-- **Backend:** Python
-- **AI Model Integration:** OpenAI LLM (GPT-3.5/GPT-4)
-- **Storage:** JSON vault (local)
+Echo demonstrates event modeling, input validation, durable storage,
+aggregation, and privacy-aware design. It intentionally avoids claiming facial,
+voice, encryption, or LLM features that are not implemented.
 
-## 📈 Dashboard
-- Emotion timeline tracking
-- Daily sentiment scorecard
-- Memory log analysis
-- Text reflections
-- Voice recordings
-- Face emotion detection
+## Run
 
-📈 Echo builds a personal Emotional Journey graph over time, helping users visualize their emotional growth.
+Add a journal event:
 
+```bash
+python echo.py add --emotion calm --intensity 7 --text "Finished a focused study session"
+```
 
-🚀 Created by Shyam - Passionate about AI, Robotics, and Emotional Technology.
-Demo Video: https://youtu.be/FZRqhRgmisA
+View an aggregate summary:
+
+```bash
+python echo.py summary
+```
+
+Use `--database path/to/echo.db` to select another local database.
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+## Data model
+
+Each event has an immutable ID, UTC timestamp, normalized emotion, intensity
+from 1–10, and journal text. The summary query returns counts and average
+intensity by emotion.
+
+## Privacy and roadmap
+
+Data stays local by default. Production work would add authenticated access,
+encryption at rest, retention controls, consent-aware analytics, schema
+migrations, and export/delete workflows.

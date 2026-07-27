@@ -1,6 +1,1 @@
-streamlit
-deepface
-opencv-python
-speechrecognition
-matplotlib
-pandas
+# Runtime uses only the Python standard library.
