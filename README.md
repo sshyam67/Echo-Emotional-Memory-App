@@ -1,42 +1,64 @@
 # Echo Emotional Memory App
 
-A privacy-first local journaling data application that captures emotional
-memories as structured events and stores them in SQLite.
+A privacy-first local event platform for ingesting, validating, storing, and
+analyzing emotional journal data.
 
-## Why it belongs in a data-engineering portfolio
+## Data architecture
 
-Echo demonstrates event modeling, input validation, durable storage,
-aggregation, and privacy-aware design. It intentionally avoids claiming facial,
-voice, encryption, or LLM features that are not implemented.
+```text
+CLI events / JSONL batches
+          |
+          v
+validation + normalization
+          |
+          v
+idempotent SQLite event store
+          |
+          +--> quality report
+          +--> aggregate analytics
+          +--> portable JSONL export
+```
+
+## Data-engineering features
+
+- Row-level validation and normalization
+- Batch JSONL ingestion with duplicate protection
+- Stable event IDs and source lineage
+- Versioned SQLite schema with migration support
+- Data-quality and source-distribution reporting
+- Lossless JSONL export for portability
+- Automated unit tests and GitHub Actions
 
 ## Run
 
-Add a journal event:
-
 ```bash
 python echo.py add --emotion calm --intensity 7 --text "Finished a focused study session"
-```
-
-View an aggregate summary:
-
-```bash
+python echo.py import data/sample_events.jsonl
 python echo.py summary
+python echo.py quality
+python echo.py export output/events.jsonl
 ```
 
-Use `--database path/to/echo.db` to select another local database.
+Use `--database path/to/echo.db` before the command to select another database.
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-## Data model
+## Event contract
 
-Each event has an immutable ID, UTC timestamp, normalized emotion, intensity
-from 1–10, and journal text. The summary query returns counts and average
-intensity by emotion.
+| Field | Rule |
+|---|---|
+| `event_id` | Stable unique identifier; generated when omitted |
+| `recorded_at` | ISO-8601 timestamp; UTC generated when omitted |
+| `emotion` | Required and normalized to lowercase |
+| `intensity` | Integer from 1 through 10 |
+| `journal_text` | Required non-empty text |
+| `source` | Automatically records CLI or batch origin |
 
-## Privacy and roadmap
+## Privacy and honest scope
 
-Data stays local by default. Production work would add authenticated access,
-encryption at rest, retention controls, consent-aware analytics, schema
-migrations, and export/delete workflows.
+Data stays local by default. Echo does not claim face, voice, LLM, or encryption
+features that are not implemented. Production evolution would add authenticated
+access, encryption at rest, retention policies, consent-aware analytics,
+orchestration, and governed delete workflows.
